@@ -24,13 +24,18 @@
 <div class="tag initiative-tracker-status">
     <!-- svelte-ignore a11y-click-events-have-key-events a11y-no-static-element-interactions -->
     <span
+        class="status-name"
         aria-label-classes="initiative-tracker-condition-tooltip"
         aria-label={status.description?.length ? status.description : null}
         on:click={() => {
-            // Tooltips need hover; let touch users tap the name instead.
-            if (status.description?.length) {
-                new Notice(`${status.name}: ${status.description}`, 8000);
-            }
+            // Tooltips need hover, and long names may be cut off in narrow
+            // panels: tapping the name shows it in full.
+            new Notice(
+                status.description?.length
+                    ? `${status.name}: ${status.description}`
+                    : status.name,
+                status.description?.length ? 8000 : 3000
+            );
         }}
         >{status.name}</span
     >
