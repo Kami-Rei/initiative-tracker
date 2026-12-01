@@ -1,5 +1,10 @@
 <script lang="ts">
-    import { ExtraButtonComponent, TextComponent, setIcon } from "obsidian";
+    import {
+        ExtraButtonComponent,
+        Notice,
+        TextComponent,
+        setIcon
+    } from "obsidian";
     import type InitiativeTracker from "src/main";
     import { AC, HP, REMOVE, TAG } from "src/utils";
     import { ConditionSuggestionModal } from "src/utils/suggester";
@@ -94,9 +99,34 @@
     function init(el: HTMLInputElement, target: "hp" | "ac") {
         if ($updateTarget == target) el.focus();
     }
-    const performUpdate = (perform: boolean) => {
+    type HpAction = "damage" | "heal" | "temp" | "max-down" | "max-up";
+    const HP_ACTIONS: { id: HpAction; label: string; title: string }[] = [
+        { id: "damage", label: "Damage", title: "Apply damage" },
+        { id: "heal", label: "Heal", title: "Heal" },
+        { id: "temp", label: "Temp HP", title: "Set temporary hit points" },
+        { id: "max-down", label: "Max −", title: "Reduce maximum HP" },
+        { id: "max-up", label: "Max +", title: "Increase maximum HP" }
+    ];
+    /** Turns the typed number into the tracker's text syntax for an action. */
+    const applyHpAction = (action: HpAction) => {
+        const amount = (damage ?? "").match(/\d*\.?\d+/)?.[0];
+        if (!amount) {
+            new Notice("Enter a number first.");
+            return;
+        }
+        const prefix = {
+            damage: "",
+            heal: "-",
+            temp: "t",
+            "max-down": "m",
+            "max-up": "m-"
+        }[action];
+        performUpdate(true, prefix + amount);
+    };
+
+    const performUpdate = (perform: boolean, hpChange?: string) => {
         if (perform) {
-            tracker.doUpdate(damage ?? "", $statuses, ac);
+            tracker.doUpdate(hpChange ?? damage ?? "", $statuses, ac);
         } else {
             tracker.clearUpdate();
         }
@@ -122,7 +152,9 @@
                 <div class="hp-status">
                     {#if plugin.data.beginnerTips}
                         <small class="label">
-                            Apply damage, (-)healing, (t)temp HP, or (m)max HP
+                            Enter a number and pick an action. Enter applies
+                            damage; you can also type -5 (heal), t5 (temp HP)
+                            or m5 (max HP).
                         </small>
                     {/if}
                     <div class="input">
@@ -133,6 +165,8 @@
                         />
                         <input
                             type="text"
+                            inputmode="decimal"
+                            placeholder="0"
                             bind:value={damage}
                             on:keydown={function (evt) {
                                 if (evt.key == "Tab") {
@@ -156,6 +190,16 @@
                             }}
                             use:init={"hp"}
                         />
+                    </div>
+                    <div class="hp-actions">
+                        {#each HP_ACTIONS as action}
+                            <button
+                                class="hp-action hp-action-{action.id}"
+                                aria-label={action.title}
+                                on:click={() => applyHpAction(action.id)}
+                                >{action.label}</button
+                            >
+                        {/each}
                     </div>
                 </div>
                 <div class="hp-status">
@@ -382,6 +426,28 @@
     .hp-status {
         display: flex;
         flex-flow: column;
+    }
+    .hp-actions {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+        gap: 0.4rem;
+        margin: 0.5rem 0.7rem 0 0.7rem;
+    }
+    .hp-action {
+        margin: 0;
+        white-space: nowrap;
+    }
+    .hp-action-damage {
+        background-color: rgba(var(--color-red-rgb), 0.2);
+        color: var(--color-red);
+    }
+    .hp-action-heal {
+        background-color: rgba(var(--color-green-rgb), 0.2);
+        color: var(--color-green);
+    }
+    .hp-action-temp {
+        background-color: rgba(var(--color-blue-rgb), 0.2);
+        color: var(--color-blue);
     }
     .updating-buttons {
         display: flex;

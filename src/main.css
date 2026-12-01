@@ -465,3 +465,7 @@ body {
 .obsidian-initiative-tracker.touch-mode .status-list-entries {
     gap: 6px;
 }
+.obsidian-initiative-tracker.touch-mode .hp-action {
+    min-height: var(--it-touch-target);
+    font-size: var(--font-ui-medium);
+}
