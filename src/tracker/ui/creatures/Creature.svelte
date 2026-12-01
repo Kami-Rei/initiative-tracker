@@ -25,7 +25,10 @@
 
     const hoverParent: { hoverPopover: null } = { hoverPopover: null };
     let hoverTimeout: NodeJS.Timeout = null;
-    const tryHover = (evt: MouseEvent) => {
+    const tryHover = (evt: PointerEvent) => {
+        // Hover previews make no sense for a finger: a tap fires "enter" but
+        // never "leave", so the popover would pop up after every tap.
+        if (evt.pointerType === "touch") return;
         hoverTimeout = setTimeout(() => {
             if (creature["statblock-link"]) {
                 let link = statblockLink();
@@ -48,7 +51,7 @@
         }, 1000);
     };
 
-    const cancelHover = (evt: MouseEvent) => {
+    const cancelHover = (evt: PointerEvent) => {
         clearTimeout(hoverTimeout);
     };
 </script>
@@ -74,8 +77,8 @@
         on:click|stopPropagation={(evt) => {
             dispatch("open-combatant", { creature, newLeaf: evt.ctrlKey || evt.metaKey });
         }}
-        on:mouseenter={tryHover}
-        on:mouseleave={cancelHover}
+        on:pointerenter={tryHover}
+        on:pointerleave={cancelHover}
     >
         {#if creature.hidden}
             <div class="centered-icon" use:hiddenIcon />

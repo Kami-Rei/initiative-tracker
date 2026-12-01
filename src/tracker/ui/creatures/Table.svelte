@@ -1,9 +1,9 @@
 <script lang="ts">
-    import { ExtraButtonComponent, Platform, setIcon } from "obsidian";
+    import { ExtraButtonComponent, setIcon } from "obsidian";
 
     import CreatureTemplate from "./Creature.svelte";
 
-    import { AC, DICE, HP, META_MODIFIER } from "src/utils";
+    import { AC, DICE, HP, META_MODIFIER, isTouchMode } from "src/utils";
     import { Creature, getId } from "src/utils/creature";
     import { createEventDispatcher, setContext } from "svelte";
     import { dndzone } from "svelte-dnd-action";
@@ -36,7 +36,7 @@
      * buttons and the actions menu and blocks scrolling. On mobile we keep drag
      * disabled and only enable it while a dedicated handle is being pressed.
      */
-    const useDragHandle = Platform.isMobile;
+    const useDragHandle = isTouchMode(plugin.data);
     let dragDisabled = useDragHandle;
     let zone: ReturnType<typeof dndzone>;
     const dndOptions = (

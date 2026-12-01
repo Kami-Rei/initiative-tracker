@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { ExtraButtonComponent, setIcon } from "obsidian";
+    import { ExtraButtonComponent, Notice, setIcon } from "obsidian";
     import type { Condition } from "src/types/creatures";
     import { createEventDispatcher } from "svelte";
     
@@ -21,16 +21,23 @@
 </script>
 
 <!-- svelte-ignore a11y-unknown-aria-attribute -->
-<div class="tag">
+<div class="tag initiative-tracker-status">
+    <!-- svelte-ignore a11y-click-events-have-key-events a11y-no-static-element-interactions -->
     <span
         aria-label-classes="initiative-tracker-condition-tooltip"
         aria-label={status.description?.length ? status.description : null}
+        on:click={() => {
+            // Tooltips need hover; let touch users tap the name instead.
+            if (status.description?.length) {
+                new Notice(`${status.name}: ${status.description}`, 8000);
+            }
+        }}
         >{status.name}</span
     >
     {#if status.hasAmount}
         <div class="amount">
             <div
-                class="icon"
+                class="icon status-step"
                 use:minus
                 on:click={() => {
                     status.amount--;
@@ -38,10 +45,10 @@
                 }}
             />
             <span>{status.amount}</span>
-            <div class="icon" use:plus on:click={() => status.amount++} />
+            <div class="icon status-step" use:plus on:click={() => status.amount++} />
         </div>
     {/if}
-    <div use:deleteIcon on:click={() => dispatch("remove")} />
+    <div class="status-remove" use:deleteIcon on:click={() => dispatch("remove")} />
 </div>
 
 <style>

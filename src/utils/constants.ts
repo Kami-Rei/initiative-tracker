@@ -55,6 +55,7 @@ export const DEFAULT_SETTINGS: InitiativeTrackerData = {
     clamp: true,
     autoStatus: true,
     beginnerTips: true,
+    touchMode: "auto",
     displayDifficulty: true,
     encounters: {},
     warnedAboutImports: false,
@@ -93,3 +94,7 @@ export const DECIMAL_TO_VULGAR_FRACTION: Record<string, string> = {
     0.75: "¾",
     0.875: "⅞"
 } as const;
+
+export const isTouchMode = (data: { touchMode?: "auto" | "on" | "off" }) =>
+    data?.touchMode === "on" ||
+    ((data?.touchMode ?? "auto") === "auto" && Platform.isMobile);

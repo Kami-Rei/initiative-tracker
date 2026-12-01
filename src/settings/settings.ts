@@ -148,6 +148,19 @@ export default class InitiativeTrackerSettings extends PluginSettingTab {
                 );
             });
         new Setting(containerEl)
+            .setName("Touch-Friendly Layout")
+            .setDesc(
+                "Larger buttons, inputs and status chips for fingers and styluses. Auto enables it on phones and tablets. Reopen the tracker to apply drag handle changes."
+            )
+            .addDropdown((d) => {
+                d.addOptions({ auto: "Auto", on: "On", off: "Off" })
+                    .setValue(this.plugin.data.touchMode ?? "auto")
+                    .onChange(async (v) => {
+                        this.plugin.data.touchMode = v as "auto" | "on" | "off";
+                        await this.plugin.saveSettings();
+                    });
+            });
+        new Setting(containerEl)
             .setName("Display Encounter Difficulty")
             .setDesc(
                 "Display encounter difficulty based on creature CR and player level. Creatures without CR or level will not be considered in the calculation."

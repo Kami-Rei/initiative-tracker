@@ -8,12 +8,15 @@
     export let initiative: number;
 
     export let modifier: number;
+
+    let lastValid = "";
 </script>
 
 <div class="tree-item-flair-outer">
     {#key initiative}
         <input
             class="editable initiative tree-item-flair"
+            inputmode="decimal"
             aria-label={`${initiative - modifier} + ${modifier}`}
             on:click={function (evt) {
                 this.select();
@@ -36,11 +39,17 @@
                     this.blur();
                     return;
                 }
-                if (
-                    !/^(-?\d*\.?\d*|Backspace|Delete|Arrow\w+)$/.test(evt.key)
-                ) {
-                    evt.preventDefault();
-                    return false;
+            }}
+            on:focus={function () {
+                lastValid = this.value;
+            }}
+            on:input={function () {
+                // Validate the value, not key presses: Android keyboards
+                // report key === "Unidentified", which used to block typing.
+                if (/^-?\d*\.?\d*$/.test(this.value)) {
+                    lastValid = this.value;
+                } else {
+                    this.value = lastValid;
                 }
             }}
             value={initiative}

@@ -6,6 +6,8 @@ import type { BuilderState } from "src/builder/builder.types";
 
 export interface InitiativeTrackerData {
     beginnerTips: boolean;
+    /** Larger, finger/stylus friendly controls. "auto" = on mobile devices. */
+    touchMode?: "auto" | "on" | "off";
     displayDifficulty: boolean;
     preferStatblockLink: boolean;
     statuses: Condition[];

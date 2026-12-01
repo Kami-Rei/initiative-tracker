@@ -9,7 +9,7 @@
 
     import { tracker } from "../stores/tracker";
     import { ExtraButtonComponent, Notice } from "obsidian";
-    import { ADD, COPY } from "src/utils";
+    import { ADD, COPY, isTouchMode } from "src/utils";
     import Updating from "./Updating.svelte";
     import Logger from "src/logger/logger";
 
@@ -23,6 +23,7 @@
     const { data } = tracker;
 
     $: difficulty = $data.displayDifficulty;
+    $: touchMode = isTouchMode($data);
 
     tracker.setData(plugin.data);
     tracker.setLogger(new Logger(plugin));
@@ -69,7 +70,7 @@
     };
 </script>
 
-<div class="obsidian-initiative-tracker">
+<div class="obsidian-initiative-tracker" class:touch-mode={touchMode}>
     <Controls
         on:save={() => (saving = true)}
         on:load={() => (loading = true)}

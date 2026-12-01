@@ -290,3 +290,119 @@ body {
         transform: /* scale(1) */ rotate(660deg);
     }
 }
+/* ------------------------------------------------------------------ */
+/* Touch-friendly layout (Settings → Touch-Friendly Layout)            */
+/* Targets roughly 40px+ hit areas for fingers and styluses.           */
+/* ------------------------------------------------------------------ */
+.obsidian-initiative-tracker.touch-mode {
+    --it-touch-target: 40px;
+    --icon-size: 20px;
+    --icon-stroke: 2px;
+}
+
+/* Generic icon buttons: top controls, add/copy, row menu */
+.obsidian-initiative-tracker.touch-mode .clickable-icon {
+    min-width: var(--it-touch-target);
+    min-height: var(--it-touch-target);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+}
+.obsidian-initiative-tracker.touch-mode .copy-button {
+    opacity: 0.6;
+}
+
+/* Creature rows */
+.obsidian-initiative-tracker.touch-mode .initiative-tracker-table {
+    border-spacing: 0 4px;
+}
+.obsidian-initiative-tracker.touch-mode .initiative-tracker-creature > td {
+    padding-top: 6px;
+    padding-bottom: 6px;
+}
+.obsidian-initiative-tracker.touch-mode .initiative-tracker-creature .name-holder,
+.obsidian-initiative-tracker.touch-mode .initiative-tracker-creature .mobile {
+    font-size: var(--font-ui-medium);
+}
+.obsidian-initiative-tracker.touch-mode .initiative-tracker-creature .hp-container,
+.obsidian-initiative-tracker.touch-mode .initiative-tracker-creature .ac-container {
+    height: var(--it-touch-target);
+}
+
+/* Initiative number */
+.obsidian-initiative-tracker.touch-mode .initiative {
+    width: 2.5em;
+    min-height: 36px;
+    font-size: var(--font-ui-medium);
+    border-radius: var(--radius-s);
+    background-color: var(--background-modifier-form-field);
+}
+
+/* Drag handle */
+.obsidian-initiative-tracker.touch-mode .drag-handle {
+    min-width: 32px;
+    min-height: var(--it-touch-target);
+}
+
+/* Status chips */
+.obsidian-initiative-tracker.touch-mode .statuses {
+    gap: 6px;
+    margin-top: 4px;
+}
+.obsidian-initiative-tracker.touch-mode .initiative-tracker-status {
+    font-size: var(--font-ui-small);
+    padding: 2px 2px 2px 10px;
+    gap: 2px;
+    border: 1px solid var(--background-modifier-border);
+    border-radius: var(--radius-l);
+    background-color: var(--background-secondary);
+}
+.obsidian-initiative-tracker.touch-mode .initiative-tracker-status .status-step,
+.obsidian-initiative-tracker.touch-mode .initiative-tracker-status .status-remove .clickable-icon {
+    min-width: 34px;
+    min-height: 34px;
+    justify-content: center;
+    padding: 4px;
+}
+
+/* Health / Status / AC panel */
+.obsidian-initiative-tracker.touch-mode .updating-container input[type="text"],
+.obsidian-initiative-tracker.touch-mode .updating-container .input input {
+    min-height: var(--it-touch-target);
+    font-size: 16px; /* avoids zoom-on-focus on mobile browsers */
+}
+.obsidian-initiative-tracker.touch-mode .updating-creature-table-row {
+    height: var(--it-touch-target);
+}
+.obsidian-initiative-tracker.touch-mode .updating-creature-table input[type="checkbox"] {
+    width: 24px;
+    height: 24px;
+}
+.obsidian-initiative-tracker.touch-mode .updating-creature-table input[type="number"] {
+    min-height: 32px;
+}
+.obsidian-initiative-tracker.touch-mode .updating-creature-table-row td:last-child {
+    min-width: var(--it-touch-target);
+    justify-content: center;
+}
+.obsidian-initiative-tracker.touch-mode .updating-buttons {
+    gap: 0.75rem;
+    margin: 0.5rem 0.7rem 0.5rem 0;
+}
+.obsidian-initiative-tracker.touch-mode .updating-buttons > span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 56px;
+    min-height: var(--it-touch-target);
+    border-radius: var(--radius-m);
+    background-color: var(--interactive-normal);
+}
+.obsidian-initiative-tracker.touch-mode .updating-buttons > span:first-child {
+    background-color: var(--interactive-accent);
+    color: var(--text-on-accent);
+}
+.obsidian-initiative-tracker.touch-mode .status-list-entries {
+    gap: 6px;
+}
