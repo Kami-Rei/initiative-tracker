@@ -313,32 +313,56 @@ body {
     opacity: 0.6;
 }
 
-/* Creature rows: fixed-size columns so large controls never overlap.
-   The name column takes whatever is left. */
+/* Creature rows: in touch mode each row is a grid with fixed-size columns
+   for initiative, HP, AC and the menu; the name takes the rest. Statuses get
+   their own full-width line under the row instead of squeezing next to it. */
 .obsidian-initiative-tracker.touch-mode {
     container-type: inline-size;
+    --it-col-init: 4rem;
+    --it-col-hp: 4.75rem;
+    --it-col-ac: 2.5rem;
+    --it-col-ctl: 2.75rem;
+}
+.obsidian-initiative-tracker.touch-mode .initiative-tracker-table,
+.obsidian-initiative-tracker.touch-mode .initiative-tracker-table > tbody {
+    display: block;
+    width: 100%;
 }
 .obsidian-initiative-tracker.touch-mode .initiative-tracker-table {
-    border-spacing: 0 4px;
     padding-left: 0;
     padding-right: 0;
 }
-.obsidian-initiative-tracker.touch-mode .col-initiative {
-    width: 4rem;
+.obsidian-initiative-tracker.touch-mode .tracker-table-header,
+.obsidian-initiative-tracker.touch-mode .initiative-tracker-creature {
+    display: grid;
+    grid-template-columns:
+        var(--it-col-init) minmax(0, 1fr) var(--it-col-hp)
+        var(--it-col-ac) var(--it-col-ctl);
+    align-items: center;
 }
-.obsidian-initiative-tracker.touch-mode .col-hp {
-    width: 4.75rem;
+.obsidian-initiative-tracker.touch-mode .tracker-table-header {
+    margin-bottom: 4px;
 }
-.obsidian-initiative-tracker.touch-mode .col-ac {
-    width: 2.5rem;
+.obsidian-initiative-tracker.touch-mode .initiative-tracker-creature {
+    margin-bottom: 4px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-m);
 }
-.obsidian-initiative-tracker.touch-mode .col-controls {
-    width: 2.75rem;
+.obsidian-initiative-tracker.touch-mode .initiative-tracker-creature:hover,
+.obsidian-initiative-tracker.touch-mode .initiative-tracker-creature.viewing {
+    border-color: var(--background-modifier-border);
 }
 .obsidian-initiative-tracker.touch-mode .initiative-tracker-creature > td {
+    border: 0 !important;
     padding-top: 6px;
     padding-bottom: 6px;
+    min-width: 0;
     overflow: hidden;
+}
+.obsidian-initiative-tracker.touch-mode .initiative-tracker-creature > td.statuses-cell {
+    grid-column: 1 / -1;
+    padding: 0 0.5rem 8px;
+    overflow: visible;
 }
 .obsidian-initiative-tracker.touch-mode .initiative-tracker-creature .name-container {
     padding-left: 0.5rem;
@@ -356,6 +380,9 @@ body {
 .obsidian-initiative-tracker.touch-mode .initiative-tracker-creature .ac-container {
     height: var(--it-touch-target);
     white-space: nowrap;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 .obsidian-initiative-tracker.touch-mode .initiative-tracker-creature .controls-container .clickable-icon {
     min-width: 2.5rem;
@@ -386,14 +413,10 @@ body {
 
 /* Narrow sidebars: tighten numbers instead of letting them collide */
 @container (max-width: 320px) {
-    .obsidian-initiative-tracker.touch-mode .col-initiative {
-        width: 3.5rem;
-    }
-    .obsidian-initiative-tracker.touch-mode .col-hp {
-        width: 3.75rem;
-    }
-    .obsidian-initiative-tracker.touch-mode .col-ac {
-        width: 2rem;
+    .obsidian-initiative-tracker.touch-mode .initiative-tracker-table {
+        --it-col-init: 3.5rem;
+        --it-col-hp: 3.75rem;
+        --it-col-ac: 2rem;
     }
     .obsidian-initiative-tracker.touch-mode .initiative {
         width: 2.1rem;

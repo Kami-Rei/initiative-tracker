@@ -13,6 +13,8 @@
         enabled: boolean;
         start: (evt: Event) => void;
     }>("initiative-tracker-drag-handle");
+    /** Touch-friendly layout is on (same switch as the drag handle). */
+    const touchLayout = !!dragHandle?.enabled;
     const gripIcon = (node: HTMLElement) => {
         setIcon(node, "grip-vertical");
     };
@@ -109,9 +111,10 @@
             <span class="name">{name()}</span>
         {/if}
     </div>
-    <!-- svelte-ignore a11y-click-events-have-key-events -->
-    <div class="statuses" on:click={(e) => e.stopPropagation()}>
-        {#if statuses.size}
+    {#if !touchLayout}
+        <!-- svelte-ignore a11y-click-events-have-key-events -->
+        <div class="statuses" on:click={(e) => e.stopPropagation()}>
+            {#if statuses.size}
             {#each [...statuses] as status}
                 <Status
                     {status}
@@ -123,8 +126,9 @@
                     }}
                 />
             {/each}
-        {/if}
-    </div>
+            {/if}
+        </div>
+    {/if}
 </td>
 
 <td
@@ -169,6 +173,26 @@
         {creature}
     />
 </td>
+
+{#if touchLayout && statuses.size}
+    <!-- Touch layout: statuses get their own full-width line under the row. -->
+    <!-- svelte-ignore a11y-click-events-have-key-events -->
+    <td class="statuses-cell" on:click={(e) => e.stopPropagation()}>
+        <div class="statuses">
+            {#each [...statuses] as status}
+                <Status
+                    {status}
+                    on:remove={() => {
+                        tracker.updateCreatures({
+                            creature,
+                            change: { remove_status: [status] }
+                        });
+                    }}
+                />
+            {/each}
+        </div>
+    </td>
+{/if}
 
 <style scoped>
     .name-holder {
