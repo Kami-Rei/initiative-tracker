@@ -45,6 +45,13 @@
                         });
                 });
             }
+            if (!creature.player) {
+                menu.addItem((item) => {
+                    item.setIcon("text-cursor-input")
+                        .setTitle("Insert add-button into note")
+                        .onClick(() => plugin.insertQuickAdd(creature));
+                });
+            }
             menu.addItem((item) => {
                 item.setIcon("pencil")
                     .setTitle("Edit")

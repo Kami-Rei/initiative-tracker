@@ -95,6 +95,8 @@ export class CreatureView extends ItemView {
     statblockEl = this.contentEl.createDiv("creature-statblock-container");
     private currentCreatureId: string | null = null;
     private currentCreatureName: string | null = null;
+    private currentCreature: Creature | null = null;
+    private insertButton: ExtraButtonComponent;
     private bestiaryUnload: (() => void) | null = null;
     constructor(leaf: WorkspaceLeaf, public plugin: InitiativeTracker) {
         super(leaf);
@@ -125,6 +127,15 @@ export class CreatureView extends ItemView {
         );
     }
     onload() {
+        this.insertButton = new ExtraButtonComponent(this.buttonEl)
+            .setIcon("text-cursor-input")
+            .setTooltip("Insert add-button into note")
+            .onClick(() => {
+                if (this.currentCreature) {
+                    this.plugin.insertQuickAdd(this.currentCreature);
+                }
+            });
+        this.insertButton.extraSettingsEl.toggle(false);
         new ExtraButtonComponent(this.buttonEl)
             .setIcon("cross")
             .setTooltip("Close Statblock")
@@ -223,6 +234,10 @@ export class CreatureView extends ItemView {
     async render(creature?: Creature) {
         this.currentCreatureId = creature?.id ?? null;
         this.currentCreatureName = creature?.name ?? null;
+        this.currentCreature = creature ?? null;
+        this.insertButton?.extraSettingsEl.toggle(
+            !!creature && !creature.player
+        );
         this.statblockEl.empty();
         if (!creature) {
             this.statblockEl.createEl("em", {

@@ -1,5 +1,7 @@
 import {
     type FrontMatterCache,
+    FuzzySuggestModal,
+    MarkdownView,
     Notice,
     parseYaml,
     Plugin,
@@ -156,6 +158,57 @@ export default class InitiativeTracker extends Plugin {
         }
     }
 
+    /** Last note the user worked in; the tracker/statblock steal focus. */
+    private lastMarkdownView: MarkdownView | null = null;
+
+    /** Text for an inline quick-add button for this creature. */
+    quickAddText(creature: Creature, count = 1): string {
+        const prefix = count > 1 ? `${count}: ` : "";
+        const inBestiary = !!this.getBaseCreatureFromBestiary(creature.name);
+        let body: string;
+        if (inBestiary) {
+            // Stats come from the bestiary; keep a custom display name.
+            body =
+                creature.display && creature.display != creature.name
+                    ? `[${creature.name}, ${creature.display}]`
+                    : creature.name;
+        } else {
+            // Not in the bestiary: carry name, HP, AC and modifier along.
+            const mod = [creature.modifier].flat().reduce((a, b) => a + b, 0);
+            body = [creature.name, creature.max ?? creature.hp, creature.ac, mod]
+                .map((v) => (v == null || v === "" ? "" : `${v}`))
+                .join(", ")
+                .replace(/(,\s*)+$/, "");
+        }
+        return `\`add: ${prefix}${body}\``;
+    }
+
+    /** Inserts a quick-add button for the creature at the cursor of the last note. */
+    insertQuickAdd(creature: Creature) {
+        const attached = (v: MarkdownView | null) =>
+            v && v.file && this.app.workspace.getLeavesOfType("markdown").some(
+                (l) => l.view === v
+            );
+        const view = attached(this.lastMarkdownView)
+            ? this.lastMarkdownView
+            : (this.app.workspace
+                  .getLeavesOfType("markdown")
+                  .map((l) => l.view)
+                  .find((v) => v instanceof MarkdownView) as MarkdownView);
+        if (!view) {
+            new Notice("Open a note first to insert the button into it.");
+            return;
+        }
+        const editor = view.editor;
+        const cursor = editor.getCursor();
+        const before = editor.getLine(cursor.line).slice(0, cursor.ch);
+        const text =
+            (before.length && !/\s$/.test(before) ? " " : "") +
+            this.quickAddText(creature);
+        editor.replaceSelection(text);
+        new Notice(`Button for ${creature.name} inserted into "${view.file.basename}".`);
+    }
+
     get bestiaryNames(): string[] {
         if (!window.FantasyStatblocks) return [];
         return window.FantasyStatblocks.getBestiaryNames();
@@ -258,6 +311,39 @@ export default class InitiativeTracker extends Plugin {
 
         this.registerEditorSuggest(new EncounterSuggester(this));
         this.registerEditorExtension(quickAddLivePreview(this));
+        this.lastMarkdownView =
+            this.app.workspace.getActiveViewOfType(MarkdownView);
+        this.registerEvent(
+            this.app.workspace.on("active-leaf-change", (leaf) => {
+                if (leaf?.view instanceof MarkdownView) {
+                    this.lastMarkdownView = leaf.view;
+                }
+            })
+        );
+        this.addCommand({
+            id: "insert-quick-add-button",
+            name: "Insert quick-add button for a creature",
+            editorCallback: () => {
+                const plugin = this;
+                const names = this.bestiaryNames;
+                if (!names.length) {
+                    new Notice("The bestiary is empty or not loaded yet.");
+                    return;
+                }
+                new (class extends FuzzySuggestModal<string> {
+                    getItems() {
+                        return names;
+                    }
+                    getItemText(item: string) {
+                        return item;
+                    }
+                    onChooseItem(item: string) {
+                        const creature = plugin.getCreatureFromBestiary(item);
+                        if (creature) plugin.insertQuickAdd(creature);
+                    }
+                })(this.app).open();
+            }
+        });
         this.registerMarkdownCodeBlockProcessor("encounter", (src, el, ctx) => {
             if (
                 this.canUseStatBlocks &&
