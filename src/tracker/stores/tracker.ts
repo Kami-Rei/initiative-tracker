@@ -706,8 +706,16 @@ function createTracker() {
                     if (prev) {
                         current_order[current].active = false;
                         // Stepping back into prev's turn: give back the
-                        // round its timers lost when that turn ended.
-                        prev.untickConditions();
+                        // round its timers lost when that turn ended and
+                        // bring back statuses that expired then.
+                        const restored = prev.untickConditions();
+                        if (restored.length) {
+                            _logger?.log(
+                                `${prev.getName()} is ${restored
+                                    .map((s) => s.name)
+                                    .join(", ")} again (turn undone)`
+                            );
+                        }
                         if (prevIndex > current) {
                             const round = get($round) - 1;
                             $round.set(round);

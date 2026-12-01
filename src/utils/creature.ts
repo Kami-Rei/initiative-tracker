@@ -74,31 +74,53 @@ export class Creature {
         this.status.add({ ...condition });
     }
     /**
+     * One entry per finished turn: which timers ticked and which statuses
+     * expired, so stepping back a turn can restore them exactly.
+     */
+    private conditionHistory: {
+        ticked: Condition[];
+        expired: Condition[];
+    }[] = [];
+    /**
      * Counts down timed statuses at the end of this creature's turn.
      * Returns the statuses that expired.
      */
     tickConditions(): Condition[] {
+        const ticked: Condition[] = [];
         const expired: Condition[] = [];
         for (const status of this.status) {
             if (!(status.duration > 0)) continue;
             status.duration--;
+            ticked.push(status);
             if (status.duration <= 0) expired.push(status);
         }
-        if (expired.length) {
-            this.status = new Set(
-                [...this.status].filter((s) => !expired.includes(s))
-            );
-        } else {
-            this.status = new Set(this.status);
-        }
+        this.conditionHistory.push({ ticked, expired });
+        if (this.conditionHistory.length > 100) this.conditionHistory.shift();
+        this.status = new Set(
+            [...this.status].filter((s) => !expired.includes(s))
+        );
         return expired;
     }
-    /** Undoes one tick (used when stepping back a turn). */
-    untickConditions() {
-        for (const status of this.status) {
-            if (status.duration > 0) status.duration++;
+    /**
+     * Undoes the last tick (used when stepping back a turn): timers get
+     * their round back and statuses that expired on that turn return.
+     * Returns the restored statuses.
+     */
+    untickConditions(): Condition[] {
+        const last = this.conditionHistory.pop();
+        if (!last) return [];
+        const restored: Condition[] = [];
+        for (const status of last.ticked) {
+            status.duration++;
+            if (!last.expired.includes(status)) continue;
+            // Don't duplicate it if it was re-applied in the meantime.
+            if (![...this.status].some((s) => s.name === status.name)) {
+                this.status.add(status);
+                restored.push(status);
+            }
         }
         this.status = new Set(this.status);
+        return restored;
     }
     removeCondition(condition: Condition) {
         this.status = new Set(
