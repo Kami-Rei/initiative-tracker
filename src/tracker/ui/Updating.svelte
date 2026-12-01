@@ -253,9 +253,13 @@
                                             placeholder="∞"
                                             aria-label="Rounds (empty = no timer)"
                                             value={status.duration ?? ""}
-                                            on:input={function () {
+                                            on:input={(evt) => {
+                                                // Arrow fn + currentTarget: inside
+                                                // {#each} Svelte does not bind `this`.
                                                 const rounds = Math.floor(
-                                                    Number(this.value)
+                                                    Number(
+                                                        evt.currentTarget.value
+                                                    )
                                                 );
                                                 status.duration =
                                                     rounds > 0
