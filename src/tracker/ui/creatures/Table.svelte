@@ -1,11 +1,11 @@
 <script lang="ts">
-    import { ExtraButtonComponent, setIcon } from "obsidian";
+    import { ExtraButtonComponent, Platform, setIcon } from "obsidian";
 
     import CreatureTemplate from "./Creature.svelte";
 
     import { AC, DICE, HP, META_MODIFIER } from "src/utils";
     import { Creature, getId } from "src/utils/creature";
-    import { createEventDispatcher } from "svelte";
+    import { createEventDispatcher, setContext } from "svelte";
     import { dndzone } from "svelte-dnd-action";
     import { flip } from "svelte/animate";
 
@@ -29,6 +29,55 @@
         setIcon(node, AC);
     };
     const flipDurationMs = 300;
+
+    /**
+     * On touch devices the whole row used to be a drag target. svelte-dnd-action
+     * calls preventDefault() on touchstart, which swallows taps on the status
+     * buttons and the actions menu and blocks scrolling. On mobile we keep drag
+     * disabled and only enable it while a dedicated handle is being pressed.
+     */
+    const useDragHandle = Platform.isMobile;
+    let dragDisabled = useDragHandle;
+    let zone: ReturnType<typeof dndzone>;
+    const dndOptions = (
+        zoneItems: { creature: Creature; id: string }[],
+        disabled: boolean
+    ) => ({
+        items: zoneItems,
+        flipDurationMs,
+        dropTargetStyle: {},
+        morphDisabled: true,
+        dragDisabled: disabled
+    });
+    function trackerDnd(node: HTMLElement, options: ReturnType<typeof dndOptions>) {
+        zone = dndzone(node, options);
+        return {
+            update: (o: ReturnType<typeof dndOptions>) => zone.update(o),
+            destroy: () => zone.destroy()
+        };
+    }
+    function resetDragHandle() {
+        if (!useDragHandle) return;
+        dragDisabled = true;
+        window.removeEventListener("touchend", resetDragHandle);
+        window.removeEventListener("touchcancel", resetDragHandle);
+        window.removeEventListener("mouseup", resetDragHandle);
+    }
+    function startHandleDrag(evt: Event) {
+        if (!useDragHandle) return;
+        evt.preventDefault();
+        dragDisabled = false;
+        // update synchronously so the zone is listening before the event
+        // bubbles up to the row
+        zone?.update(dndOptions(items, false));
+        window.addEventListener("touchend", resetDragHandle);
+        window.addEventListener("touchcancel", resetDragHandle);
+        window.addEventListener("mouseup", resetDragHandle);
+    }
+    setContext("initiative-tracker-drag-handle", {
+        enabled: useDragHandle,
+        start: startHandleDrag
+    });
     function handleDndConsider(
         e: CustomEvent<GenericDndEvent<{ creature: Creature; id: string }[]>>
     ) {
@@ -37,6 +86,7 @@
     function handleDndFinalize(
         e: CustomEvent<GenericDndEvent<{ creature: Creature; id: string }[]>>
     ) {
+        resetDragHandle();
         if (e.detail.items.length > 1) {
             let dropped = e.detail.items.find(
                 ({ id }) => id == e.detail.info.id
@@ -74,18 +124,13 @@
                 aria-label="Re-Roll Initiatives"
                 on:click={(evt) => tracker.roll(plugin)}
             />
-            <th class="left" style="width:55%">Name</th>
+            <th class="left" style="width:{useDragHandle ? 45 : 55}%">Name</th>
             <th style="width:15%" use:hpIcon class="center" />
             <th style="width:15%" use:acIcon class="center" />
-            <th style="width:5%" />
+            <th style="width:{useDragHandle ? 15 : 5}%" />
         </thead>
         <tbody
-            use:dndzone={{
-                items,
-                flipDurationMs,
-                dropTargetStyle: {},
-                morphDisabled: true
-            }}
+            use:trackerDnd={dndOptions(items, dragDisabled)}
             on:consider={handleDndConsider}
             on:finalize={handleDndFinalize}
         >

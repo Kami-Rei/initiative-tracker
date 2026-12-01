@@ -1,0 +1,29 @@
+name: test-build
+
+# Builds the plugin on every push to a non-main branch (or on demand) and
+# uploads main.js / manifest.json / styles.css as a downloadable artifact,
+# so changes can be tried on a phone or tablet without a local Node setup.
+on:
+    workflow_dispatch:
+    push:
+        branches-ignore:
+            - "main"
+
+jobs:
+    build:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 20
+            - name: Build
+              run: |
+                  npm install
+                  npm run build
+                  mkdir -p initiative-tracker
+                  cp main.js manifest.json styles.css initiative-tracker/
+            - uses: actions/upload-artifact@v4
+              with:
+                  name: initiative-tracker-${{ github.ref_name }}
+                  path: initiative-tracker/

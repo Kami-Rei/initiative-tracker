@@ -50,6 +50,16 @@ type CreatureUpdate = {
 };
 type CreatureUpdates = { creature: Creature; change: CreatureUpdate };
 const modifier = Platform.isMacOS ? "Meta" : "Control";
+
+/**
+ * Touch input (and the synthetic clicks svelte-dnd-action dispatches after a
+ * touch) can produce events without `getModifierState`, which used to throw and
+ * prevent the Health/Status panel from opening on Android.
+ */
+const hasModifier = (evt: Event | undefined, key: string): boolean =>
+    typeof (evt as MouseEvent)?.getModifierState === "function"
+        ? (evt as MouseEvent).getModifierState(key)
+        : false;
 function createTracker() {
     const creatures = writable<Creature[]>([]);
     const updating = writable<Map<Creature, HPUpdate>>(new Map());
@@ -478,15 +488,15 @@ function createTracker() {
             creatures.filter((c) => c.player)
         ),
 
-        setUpdate: (creature: Creature, evt: MouseEvent) =>
+        setUpdate: (creature: Creature, evt?: Event) =>
             updating.update((creatures) => {
                 if (creatures.has(creature)) {
                     creatures.delete(creature);
                 } else {
                     creatures.set(creature, {
-                        saved: evt.getModifierState("Shift"),
-                        resist: evt.getModifierState(modifier),
-                        customMod: evt.getModifierState("Alt") ? "2" : "1"
+                        saved: hasModifier(evt, "Shift"),
+                        resist: hasModifier(evt, modifier),
+                        customMod: hasModifier(evt, "Alt") ? "2" : "1"
                     });
                 }
                 return creatures;
@@ -1248,15 +1258,15 @@ class Tracker {
         }
         return creatures;
     }
-    setUpdate(creature: Creature, evt: MouseEvent) {
+    setUpdate(creature: Creature, evt?: Event) {
         this.updating.update((creatures) => {
             if (creatures.has(creature)) {
                 creatures.delete(creature);
             } else {
                 creatures.set(creature, {
-                    saved: evt.getModifierState("Shift"),
-                    resist: evt.getModifierState(modifier),
-                    customMod: evt.getModifierState("Alt") ? "2" : "1"
+                    saved: hasModifier(evt, "Shift"),
+                    resist: hasModifier(evt, modifier),
+                    customMod: hasModifier(evt, "Alt") ? "2" : "1"
                 });
             }
             return creatures;

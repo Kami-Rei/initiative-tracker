@@ -36,6 +36,8 @@
         setIcon(node, "cross-in-box");
     };
     let damage: string = "";
+    const DAMAGE_PATTERN = /^(t|m)?-?\d*\.?\d*$/;
+    let lastValidDamage = "";
     let ac: string = "";
     let status: string = null;
     $: {
@@ -100,6 +102,7 @@
         }
 
         damage = null;
+        lastValidDamage = "";
         status = null;
         ac = null;
         $statuses = [];
@@ -139,13 +142,16 @@
                                     performUpdate(evt.key == "Enter");
                                     return;
                                 }
-                                if (
-                                    !/^((t|m)?-?\d*\.?\d*(Backspace|Delete|Arrow\w+)?)$/.test(
-                                        this.value + evt.key
-                                    )
-                                ) {
-                                    evt.preventDefault();
-                                    return false;
+                            }}
+                            on:input={function () {
+                                // Validate the whole value instead of single key
+                                // presses: Android keyboards report
+                                // key === "Unidentified", which used to block input.
+                                if (DAMAGE_PATTERN.test(this.value)) {
+                                    lastValidDamage = this.value;
+                                } else {
+                                    this.value = lastValidDamage;
+                                    damage = lastValidDamage;
                                 }
                             }}
                             use:init={"hp"}
