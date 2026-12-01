@@ -26,6 +26,7 @@ import InitiativeTrackerSettings from "./settings/settings";
 import { EncounterBlock, EncounterParser } from "./encounter";
 import EncounterLine from "./encounter/ui/EncounterLine.svelte";
 import AddButton from "./encounter/ui/AddButton.svelte";
+import { quickAddLivePreview } from "./encounter/live-preview";
 import { Creature, getId } from "./utils/creature";
 import TrackerView, { CreatureView } from "./tracker/view";
 import BuilderView from "./builder/view";
@@ -256,6 +257,7 @@ export default class InitiativeTracker extends Plugin {
         this.addEvents();
 
         this.registerEditorSuggest(new EncounterSuggester(this));
+        this.registerEditorExtension(quickAddLivePreview(this));
         this.registerMarkdownCodeBlockProcessor("encounter", (src, el, ctx) => {
             if (
                 this.canUseStatBlocks &&
