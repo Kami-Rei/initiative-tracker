@@ -22,8 +22,11 @@ jobs:
                   npm install
                   npm run build
                   mkdir -p initiative-tracker
-                  cp main.js manifest.json styles.css initiative-tracker/
+                  # Tag the version with the build number so it is visible in
+                  # Settings → Community plugins which test build is installed.
+                  node -e "const fs=require('fs');const m=JSON.parse(fs.readFileSync('manifest.json'));m.version=m.version+'-mobile.${{ github.run_number }}';fs.writeFileSync('initiative-tracker/manifest.json',JSON.stringify(m,null,4))"
+                  cp main.js styles.css initiative-tracker/
             - uses: actions/upload-artifact@v4
               with:
-                  name: initiative-tracker-${{ github.ref_name }}
+                  name: initiative-tracker-${{ github.ref_name }}-build-${{ github.run_number }}
                   path: initiative-tracker/
