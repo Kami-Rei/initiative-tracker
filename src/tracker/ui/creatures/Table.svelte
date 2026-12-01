@@ -119,15 +119,16 @@
     {#if $ordered.length}
         <thead class="tracker-table-header">
             <td
-                style="width: 10%;"
+                class="col-initiative"
+                style={useDragHandle ? null : "width: 10%;"}
                 use:diceIcon
                 aria-label="Re-Roll Initiatives"
                 on:click={(evt) => tracker.roll(plugin)}
             />
-            <th class="left" style="width:{useDragHandle ? 45 : 55}%">Name</th>
-            <th style="width:15%" use:hpIcon class="center" />
-            <th style="width:15%" use:acIcon class="center" />
-            <th style="width:{useDragHandle ? 15 : 5}%" />
+            <th class="left col-name" style={useDragHandle ? null : "width:55%"}>Name</th>
+            <th style={useDragHandle ? null : "width:15%"} use:hpIcon class="center col-hp" />
+            <th style={useDragHandle ? null : "width:15%"} use:acIcon class="center col-ac" />
+            <th class="col-controls" style={useDragHandle ? null : "width:5%"} />
         </thead>
         <tbody
             use:trackerDnd={dndOptions(items, dragDisabled)}

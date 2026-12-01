@@ -313,36 +313,95 @@ body {
     opacity: 0.6;
 }
 
-/* Creature rows */
+/* Creature rows: fixed-size columns so large controls never overlap.
+   The name column takes whatever is left. */
+.obsidian-initiative-tracker.touch-mode {
+    container-type: inline-size;
+}
 .obsidian-initiative-tracker.touch-mode .initiative-tracker-table {
     border-spacing: 0 4px;
+    padding-left: 0;
+    padding-right: 0;
+}
+.obsidian-initiative-tracker.touch-mode .col-initiative {
+    width: 4rem;
+}
+.obsidian-initiative-tracker.touch-mode .col-hp {
+    width: 4.75rem;
+}
+.obsidian-initiative-tracker.touch-mode .col-ac {
+    width: 2.5rem;
+}
+.obsidian-initiative-tracker.touch-mode .col-controls {
+    width: 2.75rem;
 }
 .obsidian-initiative-tracker.touch-mode .initiative-tracker-creature > td {
     padding-top: 6px;
     padding-bottom: 6px;
+    overflow: hidden;
+}
+.obsidian-initiative-tracker.touch-mode .initiative-tracker-creature .name-container {
+    padding-left: 0.5rem;
+    padding-right: 0.25rem;
 }
 .obsidian-initiative-tracker.touch-mode .initiative-tracker-creature .name-holder,
 .obsidian-initiative-tracker.touch-mode .initiative-tracker-creature .mobile {
     font-size: var(--font-ui-medium);
 }
+.obsidian-initiative-tracker.touch-mode .initiative-tracker-creature .name-holder {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
 .obsidian-initiative-tracker.touch-mode .initiative-tracker-creature .hp-container,
 .obsidian-initiative-tracker.touch-mode .initiative-tracker-creature .ac-container {
     height: var(--it-touch-target);
+    white-space: nowrap;
+}
+.obsidian-initiative-tracker.touch-mode .initiative-tracker-creature .controls-container .clickable-icon {
+    min-width: 2.5rem;
+    padding: 4px;
 }
 
-/* Initiative number */
+/* Initiative cell: grip + number side by side */
+.obsidian-initiative-tracker.touch-mode .initiative-container {
+    white-space: nowrap;
+}
+.obsidian-initiative-tracker.touch-mode .initiative-container > * {
+    display: inline-flex;
+    vertical-align: middle;
+}
+.obsidian-initiative-tracker.touch-mode .drag-handle {
+    width: 1.25rem;
+    min-height: var(--it-touch-target);
+}
 .obsidian-initiative-tracker.touch-mode .initiative {
-    width: 2.5em;
+    width: 2.5rem;
     min-height: 36px;
+    padding: 0;
     font-size: var(--font-ui-medium);
+    text-align: center;
     border-radius: var(--radius-s);
     background-color: var(--background-modifier-form-field);
 }
 
-/* Drag handle */
-.obsidian-initiative-tracker.touch-mode .drag-handle {
-    min-width: 32px;
-    min-height: var(--it-touch-target);
+/* Narrow sidebars: tighten numbers instead of letting them collide */
+@container (max-width: 320px) {
+    .obsidian-initiative-tracker.touch-mode .col-initiative {
+        width: 3.5rem;
+    }
+    .obsidian-initiative-tracker.touch-mode .col-hp {
+        width: 3.75rem;
+    }
+    .obsidian-initiative-tracker.touch-mode .col-ac {
+        width: 2rem;
+    }
+    .obsidian-initiative-tracker.touch-mode .initiative {
+        width: 2.1rem;
+    }
+    .obsidian-initiative-tracker.touch-mode .initiative-tracker-creature .hp-container,
+    .obsidian-initiative-tracker.touch-mode .initiative-tracker-creature .ac-container {
+        font-size: var(--font-ui-small);
+    }
 }
 
 /* Status chips */

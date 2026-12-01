@@ -6,9 +6,16 @@
     import Status from "./Status.svelte";
     import { Platform, setIcon } from "obsidian";
     import { tracker } from "../../stores/tracker";
-    import { createEventDispatcher } from "svelte";
+    import { createEventDispatcher, getContext } from "svelte";
 
     const dispatch = createEventDispatcher();
+    const dragHandle = getContext<{
+        enabled: boolean;
+        start: (evt: Event) => void;
+    }>("initiative-tracker-drag-handle");
+    const gripIcon = (node: HTMLElement) => {
+        setIcon(node, "grip-vertical");
+    };
     const { updateTarget } = tracker;
 
     export let creature: Creature;
@@ -58,6 +65,16 @@
 
 <!-- svelte-ignore a11y-click-events-have-key-events -->
 <td class="initiative-container" on:click={(e) => e.stopPropagation()}>
+    {#if dragHandle?.enabled}
+        <!-- svelte-ignore a11y-no-static-element-interactions -->
+        <div
+            class="drag-handle"
+            use:gripIcon
+            aria-label="Drag to reorder"
+            on:touchstart|nonpassive={dragHandle.start}
+            on:mousedown={dragHandle.start}
+        />
+    {/if}
     <Initiative
         initiative={creature.initiative}
         modifier={[creature.modifier].flat().reduce((a, b) => a + b, 0)}
@@ -189,6 +206,14 @@
     .initiative-container {
         border-top-left-radius: 0.25rem;
         border-bottom-left-radius: 0.25rem;
+    }
+    .drag-handle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-faint);
+        touch-action: none;
+        cursor: grab;
     }
     .controls-container {
         border-top-right-radius: 0.25rem;

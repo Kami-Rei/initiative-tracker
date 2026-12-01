@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { ExtraButtonComponent, Menu, setIcon } from "obsidian";
+    import { ExtraButtonComponent, Menu } from "obsidian";
     import {
         DISABLE,
         ENABLE,
@@ -19,13 +19,6 @@
     export let creature: Creature;
 
     const plugin = getContext<InitiativeTracker>("plugin");
-    const dragHandle = getContext<{
-        enabled: boolean;
-        start: (evt: Event) => void;
-    }>("initiative-tracker-drag-handle");
-    const gripIcon = (node: HTMLElement) => {
-        setIcon(node, "grip-vertical");
-    };
 
     const hamburgerIcon = (node: HTMLElement) => {
         const hamburger = new ExtraButtonComponent(node)
@@ -118,17 +111,6 @@
 </script>
 
 <div class="controls">
-    {#if dragHandle?.enabled}
-        <!-- svelte-ignore a11y-no-static-element-interactions -->
-        <div
-            class="drag-handle"
-            use:gripIcon
-            aria-label="Drag to reorder"
-            on:touchstart|nonpassive={dragHandle.start}
-            on:mousedown={dragHandle.start}
-            on:click|stopPropagation
-        />
-    {/if}
     <div class="add-button icon" use:hamburgerIcon />
 </div>
 
@@ -137,14 +119,6 @@
         display: flex;
         justify-content: flex-end;
         align-items: center;
-    }
-    .drag-handle {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: var(--text-faint);
-        touch-action: none;
-        cursor: grab;
     }
     .icon :global(.clickable-icon) {
         margin-right: 0;
