@@ -469,3 +469,7 @@ body {
     min-height: var(--it-touch-target);
     font-size: var(--font-ui-medium);
 }
+.obsidian-initiative-tracker.touch-mode .status-rounds {
+    min-height: var(--it-touch-target);
+    font-size: 16px;
+}

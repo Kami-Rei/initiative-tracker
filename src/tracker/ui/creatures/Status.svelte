@@ -34,6 +34,13 @@
         }}
         >{status.name}</span
     >
+    {#if status.duration > 0}
+        <span
+            class="duration"
+            aria-label={`${status.duration} round${status.duration == 1 ? "" : "s"} left`}
+            >⏱{status.duration}</span
+        >
+    {/if}
     {#if status.hasAmount}
         <div class="amount">
             <div
@@ -67,6 +74,11 @@
     }
     .tag :global(.clickable-icon) {
         margin: 0;
+    }
+    .duration {
+        font-variant-numeric: tabular-nums;
+        color: var(--text-accent);
+        white-space: nowrap;
     }
     .icon {
         display: flex;

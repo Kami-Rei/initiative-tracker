@@ -1,5 +1,7 @@
 export interface CreatureState extends HomebrewCreature {
     status: string[];
+    /** Per-status amount/duration; `status` keeps names for older readers. */
+    statusState?: { name: string; amount?: number; duration?: number }[];
     enabled: boolean;
     currentMaxHP: number;
     currentHP: number;
@@ -57,6 +59,8 @@ export type Condition = {
     hasAmount?: boolean;
     startingAmount?: number;
     amount?: number;
+    /** Rounds left; ticks down at the end of the affected creature's turn. */
+    duration?: number;
 } & (
     | {
           hasAmount: true;

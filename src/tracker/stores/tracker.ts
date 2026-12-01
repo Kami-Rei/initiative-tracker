@@ -8,7 +8,7 @@ import {
     writable
 } from "svelte/store";
 import { equivalent } from "../../encounter";
-import { Events, Platform, TFile } from "obsidian";
+import { Events, Notice, Platform, TFile } from "obsidian";
 import type { UpdateLogMessage } from "src/logger/logger.types";
 import type { Condition } from "src/types/creatures";
 import type { InitiativeTrackerData } from "src/settings/settings.types";
@@ -645,7 +645,21 @@ function createTracker() {
                     } while (!next.enabled);
 
                     if (next) {
-                        current_order[current].active = false;
+                        const ending = current_order[current];
+                        ending.active = false;
+                        const expired = ending.tickConditions();
+                        if (expired.length) {
+                            new Notice(
+                                `${ending.getName()}: ${expired
+                                    .map((s) => s.name)
+                                    .join(", ")} ended`
+                            );
+                            _logger?.log(
+                                `${ending.getName()} is no longer ${expired
+                                    .map((s) => s.name)
+                                    .join(", ")}`
+                            );
+                        }
                         if (nextIndex < current) {
                             const round = get($round) + 1;
                             $round.set(round);
@@ -691,6 +705,9 @@ function createTracker() {
 
                     if (prev) {
                         current_order[current].active = false;
+                        // Stepping back into prev's turn: give back the
+                        // round its timers lost when that turn ended.
+                        prev.untickConditions();
                         if (prevIndex > current) {
                             const round = get($round) - 1;
                             $round.set(round);

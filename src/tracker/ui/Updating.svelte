@@ -51,16 +51,14 @@
     const statuses = writable<Condition[]>([]);
     const addStatus = () => {
         if (status) {
-            $statuses = [
-                ...$statuses,
-                {
-                    ...(plugin.data.statuses.find((s) => s.name == status) ?? {
-                        name: status,
-                        id: getId(),
-                        description: ""
-                    })
-                }
-            ];
+            const condition: Condition = {
+                ...(plugin.data.statuses.find((s) => s.name == status) ?? {
+                    name: status,
+                    id: getId(),
+                    description: ""
+                })
+            };
+            $statuses = [...$statuses, condition];
             status = null;
             modal.items = plugin.data.statuses
                 .filter((s) => !$statuses.find((a) => a.id == s.id))
@@ -206,7 +204,9 @@
                     {#if plugin.data.beginnerTips}
                         <small class="label">
                             Apply status effect to creatures that fail their
-                            saving throw
+                            saving throw. Optionally set rounds next to an added
+                            status: it is removed automatically at the end of
+                            the creature's turn.
                         </small>
                     {/if}
                     <div class="input-status">
@@ -237,13 +237,37 @@
                             />
                             <div class="status-list-entries">
                                 {#each $statuses as status}
-                                    <Status
-                                        {status}
-                                        on:remove={function (evt) {
-                                            $statuses.remove(status);
-                                            $statuses = $statuses;
-                                        }}
-                                    />
+                                    <div class="pending-status">
+                                        <Status
+                                            {status}
+                                            on:remove={function (evt) {
+                                                $statuses.remove(status);
+                                                $statuses = $statuses;
+                                            }}
+                                        />
+                                        <input
+                                            class="status-rounds"
+                                            type="number"
+                                            inputmode="numeric"
+                                            min="1"
+                                            placeholder="∞"
+                                            aria-label="Rounds (empty = no timer)"
+                                            value={status.duration ?? ""}
+                                            on:input={function () {
+                                                const rounds = Math.floor(
+                                                    Number(this.value)
+                                                );
+                                                status.duration =
+                                                    rounds > 0
+                                                        ? rounds
+                                                        : undefined;
+                                                $statuses = $statuses;
+                                            }}
+                                        />
+                                        <small class="status-rounds-label"
+                                            >rnd</small
+                                        >
+                                    </div>
                                 {/each}
                             </div>
                         </div>
@@ -426,6 +450,18 @@
     .hp-status {
         display: flex;
         flex-flow: column;
+    }
+    .status-rounds {
+        width: 3.5rem;
+        text-align: center;
+    }
+    .status-rounds-label {
+        color: var(--text-muted);
+    }
+    .pending-status {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
     }
     .hp-actions {
         display: grid;

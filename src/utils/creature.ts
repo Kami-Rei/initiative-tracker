@@ -59,9 +59,46 @@ export class Creature {
         this.modifier = this.modifier ?? 0;
     }
     addCondition(condition: Condition) {
-        if (![...this.status].find(cond => cond.name === condition.name && cond.amount === condition.amount)) {
-            this.status.add(condition);
+        const existing = [...this.status].find(
+            (cond) =>
+                cond.name === condition.name &&
+                cond.amount === condition.amount
+        );
+        if (existing) {
+            // Re-applying a timed status refreshes its timer.
+            if (condition.duration > 0) existing.duration = condition.duration;
+            return;
         }
+        // Each creature gets its own copy so amounts and timers are not
+        // shared between creatures that received the same status.
+        this.status.add({ ...condition });
+    }
+    /**
+     * Counts down timed statuses at the end of this creature's turn.
+     * Returns the statuses that expired.
+     */
+    tickConditions(): Condition[] {
+        const expired: Condition[] = [];
+        for (const status of this.status) {
+            if (!(status.duration > 0)) continue;
+            status.duration--;
+            if (status.duration <= 0) expired.push(status);
+        }
+        if (expired.length) {
+            this.status = new Set(
+                [...this.status].filter((s) => !expired.includes(s))
+            );
+        } else {
+            this.status = new Set(this.status);
+        }
+        return expired;
+    }
+    /** Undoes one tick (used when stepping back a turn). */
+    untickConditions() {
+        for (const status of this.status) {
+            if (status.duration > 0) status.duration++;
+        }
+        this.status = new Set(this.status);
     }
     removeCondition(condition: Condition) {
         this.status = new Set(
@@ -234,6 +271,11 @@ export class Creature {
             currentHP: this.hp,
             tempHP: this.temp,
             status: Array.from(this.status).map((c) => c.name),
+            statusState: Array.from(this.status).map((c) => ({
+                name: c.name,
+                amount: c.amount,
+                duration: c.duration
+            })),
             enabled: this.enabled,
             level: this.level,
             player: this.player,
@@ -264,17 +306,19 @@ export class Creature {
         creature.hp = state.currentHP;
         creature.current_ac = state.currentAC;
         let statuses: Condition[] = [];
-        for (const status of state.status) {
-            const existing = Conditions.find(({ name }) => status == name);
-            if (existing) {
-                statuses.push(existing);
-            } else {
-                statuses.push({
-                    name: status,
-                    description: null,
-                    id: getId()
-                });
-            }
+        const saved: { name: string; amount?: number; duration?: number }[] =
+            state.statusState ??
+            (state.status ?? []).map((name) => ({ name }));
+        for (const status of saved) {
+            const existing =
+                plugin.data.statuses?.find(({ name }) => status.name == name) ??
+                Conditions.find(({ name }) => status.name == name);
+            const condition: Condition = existing
+                ? { ...existing }
+                : { name: status.name, description: null, id: getId() };
+            if (status.amount != null) condition.amount = status.amount;
+            if (status.duration > 0) condition.duration = status.duration;
+            statuses.push(condition);
         }
         creature.status = new Set(statuses);
         creature.active = state.active;
