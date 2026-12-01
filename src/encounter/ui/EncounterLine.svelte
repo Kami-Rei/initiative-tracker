@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { ExtraButtonComponent } from "obsidian";
+    import { setIcon } from "obsidian";
 
     import type InitiativeTracker from "src/main";
     import { tracker } from "src/tracker/stores/tracker";
@@ -35,8 +35,8 @@
         }
     }
 
-    const openButton = (node: HTMLElement) => {
-        new ExtraButtonComponent(node).setIcon(START_ENCOUNTER);
+    const lucide = (node: HTMLElement, icon: string) => {
+        setIcon(node, icon);
     };
     const open = async () => {
         if (!plugin.view) {
@@ -65,9 +65,6 @@
         plugin.app.workspace.revealLeaf(view.leaf);
     };
 
-    const addButton = (node: HTMLElement) => {
-        new ExtraButtonComponent(node).setIcon("plus-with-circle");
-    };
 
     const add = async (evt: MouseEvent) => {
         if (!plugin.view) {
@@ -75,7 +72,10 @@
         }
         const creatures: Creature[] = [...creatureMap]
             .map(([creature, number]) => {
-                if (isNaN(Number(number)) || number < 1) return [creature];
+                // Always add a fresh copy: re-adding the same object made
+                // repeated presses share one creature.
+                if (isNaN(Number(number)) || number < 1)
+                    return [Creature.new(creature)];
                 return [...Array(number).keys()].map((v) =>
                     Creature.new(creature)
                 );
@@ -146,17 +146,19 @@
             -
         {/if}
     </span>
-    <span class="icons">
-        <span
-            use:openButton
+    <span class="icons initiative-tracker-encounter-buttons">
+        <button
+            class="initiative-tracker-encounter-button"
+            aria-label="Replace the tracker with this encounter"
             on:click|stopPropagation={open}
-            aria-label="Begin Encounter"
-        />
-        <span
-            use:addButton
+            ><span use:lucide={START_ENCOUNTER} />Start</button
+        >
+        <button
+            class="initiative-tracker-encounter-button"
+            aria-label="Add these creatures to the current combat"
             on:click|stopPropagation={add}
-            aria-label="Add to Encounter"
-        />
+            ><span use:lucide={"plus"} />Add</button
+        >
     </span>
 </span>
 
@@ -165,8 +167,10 @@
         cursor: pointer;
     }
     .encounter-line {
-        display: flex;
-        gap: 1rem;
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.25rem 1rem;
     }
     .icons {
         display: flex;

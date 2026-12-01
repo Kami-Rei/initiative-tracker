@@ -25,6 +25,7 @@ import type { SRDMonster } from "./types/creatures";
 import InitiativeTrackerSettings from "./settings/settings";
 import { EncounterBlock, EncounterParser } from "./encounter";
 import EncounterLine from "./encounter/ui/EncounterLine.svelte";
+import AddButton from "./encounter/ui/AddButton.svelte";
 import { Creature, getId } from "./utils/creature";
 import TrackerView, { CreatureView } from "./tracker/view";
 import BuilderView from "./builder/view";
@@ -317,32 +318,62 @@ export default class InitiativeTracker extends Plugin {
             const codeEls = el.querySelectorAll<HTMLElement>("code");
             if (!codeEls || !codeEls.length) return;
 
+            // `encounter: 2: Goblin` renders an encounter line,
+            // `add: 2: Goblin` renders a quick "add to combat" button.
             const codes = Array.from(codeEls).filter((code) =>
-                /^encounter:\s/.test(code.innerText)
+                /^(encounter|add):\s/.test(code.innerText)
             );
             if (!codes.length) return;
 
             for (const code of codes) {
-                const target = createSpan("initiative-tracker-encounter-line");
+                const isQuickAdd = /^add:\s/.test(code.innerText);
+                const target = createSpan(
+                    isQuickAdd
+                        ? "initiative-tracker-quick-add-container"
+                        : "initiative-tracker-encounter-line"
+                );
 
                 code.replaceWith(target);
 
                 const buildEncounter = async () => {
                     const definitions = code.innerText.replace(
-                        `encounter:`,
+                        /^(encounter|add):/,
                         ""
                     );
 
-                    const creatures = parseYaml("[" + definitions.trim() + "]");
-                    const parser = new EncounterParser(this);
-                    const parsed = await parser.parse({ creatures });
+                    let parsed;
+                    try {
+                        const creatures = parseYaml(
+                            "[" + definitions.trim() + "]"
+                        );
+                        const parser = new EncounterParser(this);
+                        parsed = await parser.parse({ creatures });
+                    } catch (e) {
+                        parsed = null;
+                    }
 
                     if (
                         !parsed ||
                         !parsed.creatures ||
                         !parsed.creatures.size
                     ) {
-                        target.setText("No creatures found.");
+                        if (isQuickAdd) {
+                            // Not a creature list after all: show the code as-is.
+                            target.replaceWith(code);
+                        } else {
+                            target.setText("No creatures found.");
+                        }
+                        return;
+                    }
+                    if (isQuickAdd) {
+                        new AddButton({
+                            target,
+                            props: {
+                                creatures: parsed.creatures,
+                                rollHP: parsed.rollHP ?? this.data.rollHP,
+                                plugin: this
+                            }
+                        });
                         return;
                     }
                     new EncounterLine({

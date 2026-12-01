@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { ExtraButtonComponent, setIcon } from "obsidian";
+    import { setIcon } from "obsidian";
     import { getRpgSystem, DICE, RANDOM_HP, START_ENCOUNTER } from "src/utils";
 
     import { Creature } from "src/utils/creature";
@@ -51,8 +51,8 @@
 
     $: difficulty = rpgSystem.getEncounterDifficulty(creatureMap, playerLevels);
 
-    const openButton = (node: HTMLElement) => {
-        new ExtraButtonComponent(node).setIcon(START_ENCOUNTER);
+    const lucide = (node: HTMLElement, icon: string) => {
+        setIcon(node, icon);
     };
 
     const open = async () => {
@@ -96,9 +96,6 @@
         plugin.app.workspace.revealLeaf(view.leaf);
     };
 
-    const addButton = (node: HTMLElement) => {
-        new ExtraButtonComponent(node).setIcon("plus-with-circle");
-    };
 
     const add = async (evt: MouseEvent) => {
         if (!plugin.view) {
@@ -106,7 +103,10 @@
         }
         const creatures: Creature[] = [...creatureMap]
             .map(([creature, number]) => {
-                if (isNaN(Number(number)) || number < 1) return [creature];
+                // Always add a fresh copy: re-adding the same object made
+                // repeated presses share one creature.
+                if (isNaN(Number(number)) || number < 1)
+                    return [Creature.new(creature)];
                 return [...Array(number).keys()].map((v) =>
                     Creature.new(creature)
                 );
@@ -163,9 +163,19 @@
 <div class="encounter-instance">
     <div class="encounter-name">
         <h3 data-heading={name} class="initiative-tracker-name">{name}</h3>
-        <div class="icons">
-            <div use:openButton on:click={open} aria-label="Start Encounter" />
-            <div use:addButton on:click={add} aria-label="Add to Encounter" />
+        <div class="icons initiative-tracker-encounter-buttons">
+            <button
+                class="initiative-tracker-encounter-button mod-cta"
+                aria-label="Replace the tracker with this encounter"
+                on:click={open}
+                ><span use:lucide={START_ENCOUNTER} />Start encounter</button
+            >
+            <button
+                class="initiative-tracker-encounter-button"
+                aria-label="Add these creatures to the current combat"
+                on:click={add}
+                ><span use:lucide={"plus"} />Add to combat</button
+            >
         </div>
     </div>
     <div class="creatures-container">
@@ -264,8 +274,10 @@
 <style>
     .encounter-name {
         display: flex;
+        flex-wrap: wrap;
         justify-content: flex-start;
         align-items: center;
+        gap: 0.5rem 1rem;
     }
     .encounter-name .initiative-tracker-name {
         margin: 0;

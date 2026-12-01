@@ -473,3 +473,56 @@ body {
     min-height: var(--it-touch-target);
     font-size: 16px;
 }
+
+/* ------------------------------------------------------------------ */
+/* Buttons in notes: encounter blocks/lines and `add:` quick-add       */
+/* ------------------------------------------------------------------ */
+.initiative-tracker-encounter-buttons {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+.initiative-tracker-encounter-button,
+.initiative-tracker-quick-add {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.initiative-tracker-encounter-button .svg-icon,
+.initiative-tracker-quick-add .svg-icon {
+    width: var(--icon-s);
+    height: var(--icon-s);
+}
+.initiative-tracker-quick-add-container {
+    display: inline-block;
+    vertical-align: middle;
+}
+.initiative-tracker-quick-add {
+    height: auto;
+    min-height: 1.9em;
+    padding: 0.15em 0.75em 0.15em 0.55em;
+    border-radius: 999px;
+    font-size: inherit;
+    white-space: normal;
+    text-align: left;
+    background-color: rgba(var(--color-red-rgb), 0.15);
+    color: var(--text-normal);
+    border: 1px solid rgba(var(--color-red-rgb), 0.45);
+    box-shadow: none;
+}
+.initiative-tracker-quick-add:hover {
+    background-color: rgba(var(--color-red-rgb), 0.28);
+}
+.initiative-tracker-quick-add .initiative-tracker-quick-add-icon {
+    display: inline-flex;
+    color: var(--color-red);
+}
+.is-mobile .initiative-tracker-encounter-button,
+.is-mobile .initiative-tracker-quick-add {
+    min-height: 40px;
+    padding-left: 0.9em;
+    padding-right: 1em;
+}
